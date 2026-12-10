@@ -4,8 +4,9 @@
   "description": "",
   "main": "src/index.ts",
   "scripts": {
-    "dev": "nodemon src/server.ts --inspect",
+    "dev": "tsc && nodemon build/server.js --inspect",
     "build": "tsc",
+    "start": "node build/server.js",
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "format": "prettier --check --ignore-path ../.gitignore .",
     "format:fix": "prettier --write --ignore-path ../.gitignore ."
@@ -35,7 +36,6 @@
     "prettier": "^3.10.2",
     "reflect-metadata": "^0.2.2",
     "swagger-ui-express": "^5.0.1",
-    "ts-node": "^10.9.2",
     "typeorm": "^1.1.4"
   },
   "devDependencies": {
