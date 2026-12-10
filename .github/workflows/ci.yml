@@ -7,7 +7,7 @@ on:
       - main
 
 jobs:
-  lint:
+  lint-backend:
     runs-on: ubuntu-latest
 
     steps:
@@ -23,16 +23,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint workspace
-        run: npm run lint
+      - name: Lint backend
+        run: npm run lint --workspace backend
 
       - name: Lint summary
         if: success()
-        run: echo "Lint passed for workspace." >> $GITHUB_STEP_SUMMARY
+        run: echo "Backend lint passed." >> $GITHUB_STEP_SUMMARY
 
-  build:
+  lint-frontend:
     runs-on: ubuntu-latest
-    needs: lint
 
     steps:
       - name: Checkout
@@ -47,16 +46,66 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Build workspace
-        run: npm run build
+      - name: Lint frontend
+        run: npm run lint --workspace frontend
+
+      - name: Lint summary
+        if: success()
+        run: echo "Frontend lint passed." >> $GITHUB_STEP_SUMMARY
+
+  build-backend:
+    runs-on: ubuntu-latest
+    needs: lint-backend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build backend
+        run: npm run build --workspace backend
 
       - name: Build summary
         if: success()
-        run: echo "Build passed for workspace." >> $GITHUB_STEP_SUMMARY
+        run: echo "Backend build passed." >> $GITHUB_STEP_SUMMARY
+
+  build-frontend:
+    runs-on: ubuntu-latest
+    needs: lint-frontend
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build frontend
+        run: npm run build --workspace frontend
+
+      - name: Build summary
+        if: success()
+        run: echo "Frontend build passed." >> $GITHUB_STEP_SUMMARY
 
   test:
     runs-on: ubuntu-latest
-    needs: build
+    needs:
+      - build-backend
+      - build-frontend
 
     steps:
       - name: Checkout
@@ -79,6 +128,8 @@ jobs:
         run: |
           echo "Tests completed for workspace." >> $GITHUB_STEP_SUMMARY
           echo "" >> $GITHUB_STEP_SUMMARY
-          echo "- lint: passed" >> $GITHUB_STEP_SUMMARY
-          echo "- build: passed" >> $GITHUB_STEP_SUMMARY
+          echo "- backend lint: passed" >> $GITHUB_STEP_SUMMARY
+          echo "- frontend lint: passed" >> $GITHUB_STEP_SUMMARY
+          echo "- backend build: passed" >> $GITHUB_STEP_SUMMARY
+          echo "- frontend build: passed" >> $GITHUB_STEP_SUMMARY
           echo "- test: completed" >> $GITHUB_STEP_SUMMARY

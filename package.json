@@ -1,8 +1,8 @@
 {
   "name": "salary-app",
   "workspaces": [
-    "/frontend",
-    "/backend"
+    "frontend",
+    "backend"
   ],
   "version": "1.0.0",
   "description": "The Project requires: NodeJs Java JDK Gradle",

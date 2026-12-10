@@ -28,6 +28,9 @@ export const AppDataSource = new DataSource({
   entities: [SystemParameter, User, Role, Deduction],
   synchronize: true,
   logging: false,
+  extra: {
+    allowPublicKeyRetrieval: true,
+  },
 });
 
 // to initialize initial connection with the database, register all entities
